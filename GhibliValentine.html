@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Ghibli Valentine</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Delius (Handwritten), Patrick Hand (Playful) -->
+    <link href="https://fonts.googleapis.com/css2?family=Delius&family=Patrick+Hand&display=swap" rel="stylesheet">
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        ghibli: {
+                            sky: '#87CEEB',
+                            grass: '#90EE90',
+                            cream: '#FDFCF0',
+                            totoro: '#9CA3AF',
+                            jiji: '#1F2937',
+                            soot: '#1F2937',
+                        }
+                    },
+                    fontFamily: {
+                        heading: ['Delius', 'cursive'],
+                        body: ['Patrick Hand', 'cursive'],
+                    },
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                        'float-cloud': 'floatCloud 30s linear infinite',
+                        'hop': 'hop 1s ease-in-out infinite',
+                        'fade-in': 'fadeIn 1s ease-out forwards',
+                        'sway': 'sway 3s ease-in-out infinite',
+                        'tail': 'tail 2s ease-in-out infinite',
+                        'shake': 'shake 0.3s cubic-bezier(.36,.07,.19,.97) both',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-10px)' },
+                        },
+                        floatCloud: {
+                            '0%': { transform: 'translateX(-100%)' },
+                            '100%': { transform: 'translateX(100vw)' },
+                        },
+                        hop: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-10px)' },
+                        },
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' },
+                        },
+                        sway: {
+                            '0%, 100%': { transform: 'rotate(-5deg)' },
+                            '50%': { transform: 'rotate(5deg)' },
+                        },
+                        tail: {
+                            '0%, 100%': { transform: 'rotate(0deg)' },
+                            '50%': { transform: 'rotate(10deg)' },
+                        },
+                        shake: {
+                            '10%, 90%': { transform: 'translate3d(-1px, 0, 0)' },
+                            '20%, 80%': { transform: 'translate3d(2px, 0, 0)' },
+                            '30%, 50%, 70%': { transform: 'translate3d(-4px, 0, 0)' },
+                            '40%, 60%': { transform: 'translate3d(4px, 0, 0)' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Patrick Hand', cursive;
+            background: linear-gradient(to bottom, #87CEEB 0%, #E0F7FA 50%, #90EE90 100%);
+            overflow: hidden;
+            touch-action: none;
+        }
+
+        .storybook-page {
+            background: #FDFCF0;
+            border: 8px solid white;
+            border-radius: 20px;
+            box-shadow: 
+                0 10px 20px rgba(0,0,0,0.1),
+                inset 0 0 60px rgba(234, 230, 202, 0.5); /* Parchment inner shadow */
+            display: none;
+            position: relative;
+            overflow: hidden;
+            transform-origin: center bottom;
+        }
+
+        .storybook-page.active {
+            display: flex;
+            animation: fadeIn 0.8s ease-in-out;
+        }
+
+        .bg-cloud {
+            position: absolute;
+            background: white;
+            border-radius: 50px;
+            filter: blur(5px);
+            opacity: 0.8;
+            z-index: 0;
+        }
+
+        #confetti-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 100;
+        }
+
+        /* Whimsical Button */
+        .ghibli-btn {
+            background: #FF7F50;
+            color: white;
+            border-radius: 50px;
+            padding: 10px 30px;
+            font-size: 1.2rem;
+            font-family: 'Delius', cursive;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            border: 2px solid white;
+        }
+        .ghibli-btn:hover {
+            transform: translateY(-2px) scale(1.05);
+            background: #FF6347;
+            box-shadow: 0 6px 10px rgba(0,0,0,0.15);
+        }
+
+        #no-btn {
+            position: relative;
+            z-index: 50;
+            transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        .error-shake {
+            animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both;
+            border-color: #EF4444 !important;
+        }
+    </style>
+</head>
+<body class="w-full h-screen flex flex-col items-center justify-center p-4">
+
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- Background Clouds -->
+    <div class="bg-cloud w-32 h-12 top-10 animate-[floatCloud_25s_linear_infinite]" style="left: -10%;"></div>
+    <div class="bg-cloud w-48 h-16 top-24 animate-[floatCloud_35s_linear_infinite]" style="left: -20%; animation-delay: 5s;"></div>
+    <div class="bg-cloud w-64 h-20 bottom-1/3 animate-[floatCloud_45s_linear_infinite]" style="left: -15%; animation-delay: 2s;"></div>
+
+    <!-- SVGs -->
+    <svg width="0" height="0" class="absolute">
+        <defs>
+            <!-- Totoro -->
+            <symbol id="icon-totoro" viewBox="0 0 100 100">
+                <path d="M50 10 C25 10 15 35 15 60 C15 85 30 95 50 95 C70 95 85 85 85 60 C85 35 75 10 50 10 Z" fill="#9CA3AF"/>
+                <path d="M30 15 L25 5 L35 15 Z" fill="#9CA3AF"/> <!-- Ear L -->
+                <path d="M70 15 L75 5 L65 15 Z" fill="#9CA3AF"/> <!-- Ear R -->
+                <ellipse cx="50" cy="65" rx="28" ry="24" fill="#FDFCF0"/> <!-- Belly -->
+                <!-- Belly Marks -->
+                <path d="M40 55 L45 50 L50 55" stroke="#9CA3AF" stroke-width="2" fill="none" stroke-linecap="round"/>
+                <path d="M50 55 L55 50 L60 55" stroke="#9CA3AF" stroke-width="2" fill="none" stroke-linecap="round"/>
+                <path d="M45 65 L50 60 L55 65" stroke="#9CA3AF" stroke-width="2" fill="none" stroke-linecap="round"/>
+                <!-- Face -->
+                <circle cx="35" cy="35" r="3" fill="white"/><circle cx="35" cy="35" r="1.5" fill="black"/>
+                <circle cx="65" cy="35" r="3" fill="white"/><circle cx="65" cy="35" r="1.5" fill="black"/>
+                <ellipse cx="50" cy="32" rx="4" ry="2" fill="black"/>
+                <path d="M20 38 L10 35 M20 40 L10 40 M20 42 L10 45" stroke="black" stroke-width="1"/>
+                <path d="M80 38 L90 35 M80 40 L90 40 M80 42 L90 45" stroke="black" stroke-width="1"/>
+                <!-- Umbrella -->
+                <path d="M50 20 L50 0 M30 20 Q50 -5 70 20" stroke="#374151" stroke-width="2" fill="none"/>
+            </symbol>
+
+            <!-- Jiji -->
+            <symbol id="icon-jiji" viewBox="0 0 100 100">
+                <path d="M35 25 L30 10 L45 25 Z" fill="#1F2937"/>
+                <path d="M65 25 L70 10 L55 25 Z" fill="#1F2937"/>
+                <ellipse cx="50" cy="45" rx="25" ry="22" fill="#1F2937"/>
+                <path d="M35 60 Q20 60 25 90 L75 90 Q80 60 65 60 Z" fill="#1F2937"/>
+                <ellipse cx="40" cy="42" rx="7" ry="9" fill="white"/> <ellipse cx="40" cy="42" rx="2" ry="6" fill="black"/>
+                <ellipse cx="60" cy="42" rx="7" ry="9" fill="white"/> <ellipse cx="60" cy="42" rx="2" ry="6" fill="black"/>
+                <path d="M48 50 L52 50 L50 52 Z" fill="#F472B6"/>
+                <!-- Red Bow -->
+                <path d="M50 65 L35 60 L35 70 Z" fill="#EF4444"/>
+                <path d="M50 65 L65 60 L65 70 Z" fill="#EF4444"/>
+                <circle cx="50" cy="65" r="3" fill="#EF4444"/>
+            </symbol>
+            
+            <!-- Soot Sprite -->
+            <symbol id="icon-soot" viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="20" fill="black"/>
+                <path d="M50 30 L50 20 M50 70 L50 80 M30 50 L20 50 M70 50 L80 50 M36 36 L28 28 M64 64 L72 72 M36 64 L28 72 M64 36 L72 28" stroke="black" stroke-width="2"/>
+                <circle cx="43" cy="48" r="5" fill="white"/> <circle cx="43" cy="48" r="2" fill="black"/>
+                <circle cx="57" cy="48" r="5" fill="white"/> <circle cx="57" cy="48" r="2" fill="black"/>
+            </symbol>
+        </defs>
+    </svg>
+
+    <div id="storybook-container" class="w-full max-w-md h-[600px] relative">
+        
+        <!-- PAGE 1: The Encounter -->
+        <div id="page-1" class="storybook-page active w-full h-full flex-col p-6 items-center text-center justify-between">
+            <div class="flex-1 flex flex-col justify-center items-center relative w-full">
+                <!-- Soot Sprites floating -->
+                <div class="absolute top-10 left-4 animate-hop"><svg class="w-12 h-12"><use href="#icon-soot"></use></svg></div>
+                <div class="absolute top-20 right-10 animate-hop" style="animation-delay: 0.5s"><svg class="w-10 h-10"><use href="#icon-soot"></use></svg></div>
+                
+                <!-- Totoro -->
+                <div class="w-48 h-48 animate-float z-10">
+                    <svg class="w-full h-full drop-shadow-lg"><use href="#icon-totoro"></use></svg>
+                </div>
+            </div>
+            
+            <div class="w-full mb-4">
+                <h2 class="text-2xl font-heading text-gray-700 mb-2">A Forest Spirit Appears!</h2>
+                <p class="text-gray-600">You've stumbled upon something magical in the woods...</p>
+            </div>
+            
+            <div class="w-full flex justify-end">
+                <button onclick="turnPage(2)" class="ghibli-btn">
+                    Follow Him &rarr;
+                </button>
+            </div>
+        </div>
+
+        <!-- PAGE 2: The Delivery (Updated with Security Question) -->
+        <div id="page-2" class="storybook-page w-full h-full flex-col p-6 items-center text-center justify-between">
+            <div class="flex-1 flex flex-col justify-center items-center relative w-full">
+                <div class="absolute -top-4 right-0 opacity-20"><svg class="w-32 h-32 text-gray-300"><use href="#icon-totoro"></use></svg></div>
+                
+                <!-- Jiji with letter -->
+                <div class="w-32 h-32 animate-hop z-10">
+                    <svg class="w-full h-full drop-shadow-md"><use href="#icon-jiji"></use></svg>
+                </div>
+                
+                <!-- Letter -->
+                <div class="mt-2 bg-white p-3 rounded-lg shadow-sm border border-gray-100 rotate-2 max-w-[150px]">
+                    <div class="text-red-400 text-xl flex justify-center">💌</div>
+                </div>
+            </div>
+            
+            <div class="w-full mb-4">
+                <h2 class="text-2xl font-heading text-gray-700 mb-2">Password Required!</h2>
+                <p class="text-gray-600 text-sm mb-2">Jiji says you must type the following sentence to prove you're worthy:</p>
+                <p class="text-lg font-bold text-ghibli-soot font-heading select-all bg-white/50 py-1 rounded">I am a tiny baby cat monkey</p>
+                
+                <div class="mt-4 relative">
+                    <input type="text" id="passphrase-input" placeholder="Type it here..." 
+                        class="w-full px-4 py-2 rounded-full border-2 border-ghibli-sky focus:outline-none focus:border-green-400 font-body text-center text-lg bg-white/80">
+                    <p id="passphrase-error" class="text-red-500 font-heading mt-2 h-6 text-sm"></p>
+                </div>
+            </div>
+            
+            <div class="w-full flex justify-end">
+                <button onclick="checkPassphrase()" class="ghibli-btn">
+                    Open Letter &rarr;
+                </button>
+            </div>
+        </div>
+
+        <!-- PAGE 3: The Witch's Cat -->
+        <div id="page-3" class="storybook-page w-full h-full flex-col p-6 items-center text-center bg-purple-50 justify-between">
+            <div class="flex-1 flex flex-col justify-center items-center relative w-full">
+                <!-- Jiji (Waiting) -->
+                <div class="w-48 h-48 animate-sway z-10">
+                    <svg class="w-full h-full drop-shadow-md"><use href="#icon-jiji"></use></svg>
+                </div>
+            </div>
+            
+            <div class="w-full mb-4">
+                <h2 class="text-2xl font-heading text-gray-800 mb-2">A Wise Cat Speaks...</h2>
+                <p class="text-gray-600">"Finally! Don't make me wait all day next time! I have deliveries to make."</p>
+            </div>
+            
+            <div class="w-full flex justify-end">
+                <button onclick="turnPage(4)" class="ghibli-btn bg-gray-700 hover:bg-gray-800">
+                    Reveal Question &rarr;
+                </button>
+            </div>
+        </div>
+
+        <!-- PAGE 4: The Question -->
+        <div id="page-4" class="storybook-page w-full h-full flex-col p-8 items-center text-center">
+            <div class="absolute top-4 left-4 animate-sway"><svg class="w-16 h-16 opacity-50"><use href="#icon-soot"></use></svg></div>
+            <div class="absolute top-4 right-4 animate-sway" style="animation-delay: 1s"><svg class="w-16 h-16 opacity-50"><use href="#icon-soot"></use></svg></div>
+
+            <div class="flex-1 flex flex-col items-center justify-center w-full">
+                <div class="w-32 h-32 mb-4">
+                    <svg class="w-full h-full"><use href="#icon-totoro"></use></svg>
+                </div>
+                
+                <h1 class="text-4xl font-heading text-gray-800 mb-4 leading-tight">Will you be my<br>Valentine?</h1>
+                
+                <div class="flex flex-col gap-4 w-full items-center relative h-32 z-20">
+                    <button id="yes-btn" class="ghibli-btn bg-green-500 hover:bg-green-600 text-2xl px-12 py-3 w-full max-w-[250px] transform transition hover:scale-105">
+                        Yes, Please!
+                    </button>
+                    
+                    <!-- Runaway Button -->
+                    <button id="no-btn" class="ghibli-btn bg-gray-400 hover:bg-gray-500 text-lg py-2 px-8 min-w-[150px]">
+                        No
+                    </button>
+                </div>
+                
+                <p id="snarky-text" class="h-8 mt-2 text-gray-600 font-heading text-lg"></p>
+            </div>
+        </div>
+
+        <!-- SUCCESS PAGE -->
+        <div id="success-page" class="storybook-page w-full h-full flex-col items-center justify-center text-center bg-blue-50">
+             <div class="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/clouds.png')] opacity-50"></div>
+             
+             <div class="relative z-10 animate-hop mb-6">
+                <div class="flex items-center justify-center gap-2">
+                    <svg class="w-32 h-32"><use href="#icon-totoro"></use></svg>
+                    <svg class="w-24 h-24"><use href="#icon-jiji"></use></svg>
+                </div>
+                <div class="absolute -top-10 left-1/2 -translate-x-1/2 text-6xl">❤️</div>
+             </div>
+             
+             <h1 class="text-5xl font-heading text-blue-600 mb-4">You're My Magic!</h1>
+             
+             <div class="bg-white p-6 rounded-xl shadow-lg border-2 border-blue-100 max-w-xs mx-auto">
+                 <p class="text-xl font-heading text-gray-700">You make my heart fly like a broomstick!</p>
+                 <p class="mt-4 text-green-500 font-bold">Love you loads</p>
+             </div>
+        </div>
+
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        // --- Story Navigation ---
+        function turnPage(pageNumber) {
+            document.querySelectorAll('.storybook-page').forEach(p => {
+                p.classList.remove('active');
+            });
+            const next = document.getElementById(`page-${pageNumber}`);
+            if(next) {
+                next.classList.add('active');
+            }
+        }
+
+        // --- Page 2 Logic: Passphrase Check ---
+        function checkPassphrase() {
+            const inputField = document.getElementById('passphrase-input');
+            const errorMsg = document.getElementById('passphrase-error');
+            const userInput = inputField.value.trim().toLowerCase();
+            const targetPhrase = "i am a tiny baby cat monkey";
+            
+            // Allow flexibility with punctuation
+            const cleanInput = userInput.replace(/[.,!]/g, '');
+            
+            if (cleanInput === targetPhrase) {
+                // Success!
+                turnPage(3);
+            } else {
+                // Failure - Tease logic
+                inputField.classList.add('error-shake');
+                const teases = [
+                    "Be honest.",
+                    "Dream on!",
+                    "Wrong answer!",
+                    "Delulu is not the solulu.",
+                    "Don't lie in front of Jiji.",
+                    "You can do this!",
+                ];
+                errorMsg.innerText = teases[Math.floor(Math.random() * teases.length)];
+                
+                // Remove shake class after animation so it can trigger again
+                setTimeout(() => {
+                    inputField.classList.remove('error-shake');
+                }, 400);
+            }
+        }
+
+        // --- Interaction Logic ---
+        const yesBtn = document.getElementById('yes-btn');
+        const noBtn = document.getElementById('no-btn');
+        const snarkyText = document.getElementById('snarky-text');
+        const page4 = document.getElementById('page-4');
+        const successPage = document.getElementById('success-page');
+
+        const snarkyPhrases = [
+            "Don't be a No-Face!",
+            "Nice try!",
+            "Wrong answer!",
+            "Say it properly, smol cat!",
+            "Jiji is judging you...",
+            "How dare you",
+        ];
+
+        let isAbsolute = false;
+
+        function moveButton(e) {
+            const btnRect = noBtn.getBoundingClientRect();
+            const width = btnRect.width;
+            const height = btnRect.height;
+            const padding = 20;
+            const maxX = window.innerWidth - width - padding;
+            const maxY = window.innerHeight - height - padding;
+
+            let newX = Math.random() * maxX;
+            let newY = Math.random() * maxY;
+            newX = Math.max(padding, newX);
+            newY = Math.max(padding, newY);
+
+            if (!isAbsolute) {
+                isAbsolute = true;
+                noBtn.style.position = 'fixed';
+                document.body.appendChild(noBtn);
+            }
+
+            noBtn.style.left = `${newX}px`;
+            noBtn.style.top = `${newY}px`;
+            
+            snarkyText.innerText = snarkyPhrases[Math.floor(Math.random() * snarkyPhrases.length)];
+            
+            // Yes button grows
+            let scale = parseFloat(yesBtn.getAttribute('data-scale')) || 1;
+            if (scale < 1.4) {
+                scale += 0.05;
+                yesBtn.style.transform = `scale(${scale})`;
+                yesBtn.setAttribute('data-scale', scale);
+            }
+        }
+
+        // Proximity Trigger
+        document.addEventListener('mousemove', (e) => {
+            if (noBtn.style.display === 'none' || !page4.classList.contains('active')) return;
+            
+            const btnRect = noBtn.getBoundingClientRect();
+            const btnX = btnRect.left + btnRect.width/2;
+            const btnY = btnRect.top + btnRect.height/2;
+            const dist = Math.sqrt(Math.pow(e.clientX - btnX, 2) + Math.pow(e.clientY - btnY, 2));
+            
+            // Smoother trigger for Ghibli theme (100px)
+            if (dist < 100) moveButton();
+        });
+        
+        noBtn.addEventListener('click', (e) => { e.preventDefault(); moveButton(); });
+        noBtn.addEventListener('touchstart', (e) => { e.preventDefault(); moveButton(); });
+
+        yesBtn.addEventListener('click', () => {
+            noBtn.style.display = 'none';
+            page4.style.display = 'none';
+            
+            successPage.classList.remove('hidden');
+            successPage.classList.add('active');
+            
+            startConfetti();
+        });
+
+        // --- Pastel Confetti ---
+        const canvas = document.getElementById('confetti-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = -20;
+                this.size = Math.random() * 10 + 5;
+                this.speedY = Math.random() * 3 + 1;
+                this.speedX = Math.random() * 4 - 2;
+                // Pastel Ghibli Colors
+                const colors = ['#87CEEB', '#90EE90', '#FFB7B2', '#E0F7FA', '#FFF9C4'];
+                this.color = colors[Math.floor(Math.random() * colors.length)];
+                this.rotation = Math.random() * 360;
+                this.rotationSpeed = Math.random() * 10 - 5;
+            }
+            update() {
+                this.y += this.speedY;
+                this.x += this.speedX;
+                this.rotation += this.rotationSpeed;
+                if (this.y > canvas.height) this.y = -20;
+            }
+            draw() {
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                ctx.rotate(this.rotation * Math.PI / 180);
+                ctx.fillStyle = this.color;
+                // Soft rounded confetti
+                ctx.beginPath();
+                ctx.arc(0, 0, this.size/2, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+
+        function startConfetti() {
+            for (let i = 0; i < 150; i++) particles.push(new Particle());
+            animate();
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => { p.update(); p.draw(); });
+            requestAnimationFrame(animate);
+        }
+        
+        window.onload = () => turnPage(1);
+
+    </script>
+</body>
+</html>
